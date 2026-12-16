@@ -3,11 +3,12 @@
 // běžně vede na stránku Stažení, kde stahování začne samo (a je tam návod, co dál); direct = rovnou na soubor.
 // Dokud odkaz není, jmenuje se „Jak získat ClipFarm“ (neslibuje soubor, který není).
 import Icon from './Icon.astro';
-import { downloadHref, downloadLabel, downloadUrl, hasDownload } from '../lib/site.ts';
+import { downloadHref, downloadLabel, downloadUrl, hasDownload, langOf } from '../lib/site.ts';
 interface Props { size?: 'big' | 'sm' | 'md'; class?: string; direct?: boolean }
 const { size = 'big', class: cls, direct = false } = Astro.props;
-const href = direct && hasDownload ? downloadUrl : downloadHref;
+const lang = langOf(Astro.url);
+const href = direct && hasDownload ? downloadUrl : downloadHref(lang);
 ---
 <a class:list={['btn btn-go', { 'btn-big': size === 'big', 'btn-sm': size === 'sm' }, cls]} href={href} data-download={direct && hasDownload ? 'file' : 'page'}>
-  <Icon name={hasDownload ? 'download' : 'arrow'} size={size === 'sm' ? 18 : 22} />{downloadLabel}
+  <Icon name={hasDownload ? 'download' : 'arrow'} size={size === 'sm' ? 18 : 22} />{downloadLabel(lang)}
 </a>

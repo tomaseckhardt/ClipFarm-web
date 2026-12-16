@@ -3,20 +3,22 @@
 // (čísla z README ClipFarmu: 720p ~1,5 · 1080p ~3,5 · 1440p ~6,5 GB za hodinu).
 const GB = { 720: 1.5, 1080: 3.5, 1440: 6.5 };
 const H = 3, N = 4, Q = 1080;
-const fmt = (n: number) => n.toLocaleString('cs-CZ', { maximumFractionDigits: 0 });
+import { langOf } from '../lib/site.ts';
+const en = langOf(Astro.url) === 'en';
+const fmt = (n: number) => n.toLocaleString(en ? 'en-US' : 'cs-CZ', { maximumFractionDigits: 0 });
 ---
 <div class="calc" data-calc data-gb={JSON.stringify(GB)}>
   <div class="calc-in">
     <label class="row-in">
-      <span class="lab">Jak dlouhý je stream <output data-out="h">{H} h</output></span>
-      <input type="range" min="1" max="12" step="1" value={H} data-in="h" aria-valuetext={`${H} hodiny`} />
+      <span class="lab">{en ? 'Stream length' : 'Jak dlouhý je stream'} <output data-out="h">{H} h</output></span>
+      <input type="range" min="1" max="12" step="1" value={H} data-in="h" aria-valuetext={en ? `${H} hours` : `${H} hodiny`} />
     </label>
     <label class="row-in">
-      <span class="lab">Kolik streamů týdně <output data-out="n">{N}</output></span>
-      <input type="range" min="1" max="14" step="1" value={N} data-in="n" aria-valuetext={`${N} streamy`} />
+      <span class="lab">{en ? 'Streams per week' : 'Kolik streamů týdně'} <output data-out="n">{N}</output></span>
+      <input type="range" min="1" max="14" step="1" value={N} data-in="n" aria-valuetext={en ? `${N} streams` : `${N} streamy`} />
     </label>
     <fieldset class="row-in q">
-      <legend class="lab">Kvalita nahrávání</legend>
+      <legend class="lab">{en ? 'Recording quality' : 'Kvalita nahrávání'}</legend>
       <div class="seg">
         {Object.keys(GB).map((q) => (
           <label><input type="radio" name="calc-q" value={q} checked={Number(q) === Q} data-in="q" /><span>{q}p</span></label>
@@ -26,10 +28,15 @@ const fmt = (n: number) => n.toLocaleString('cs-CZ', { maximumFractionDigits: 0 
   </div>
   <div class="calc-out" aria-live="polite">
     <div class="big">
-      <span class="num" data-res="disk">{fmt(H * N * GB[Q])}</span><span class="unit">GB týdně</span>
+      <span class="num" data-res="disk">{fmt(H * N * GB[Q])}</span><span class="unit">{en ? 'GB per week' : 'GB týdně'}</span>
     </div>
-    <p class="sub">Tolik místa zabere nahrané zdrojové video (<span data-res="week">{fmt(H * N)}</span> h streamu týdně). Klipy jsou proti tomu malé.</p>
-    <p class="disk">Zdroje starší než 30 dní ClipFarm sám nabídne smazat – klipy, náhledy i chat zůstanou, jen stream už nepůjde přestříhat. Bez potvrzení nesmaže nic.</p>
+    {en ? <>
+      <p class="sub">That's the space taken by the recorded source video (<span data-res="week">{fmt(H * N)}</span> h of stream per week). Clips are tiny in comparison.</p>
+      <p class="disk">ClipFarm offers to delete sources older than 30 days – clips, thumbnails and chat stay, you just can't re-cut that stream any more. Nothing is deleted without your confirmation.</p>
+    </> : <>
+      <p class="sub">Tolik místa zabere nahrané zdrojové video (<span data-res="week">{fmt(H * N)}</span> h streamu týdně). Klipy jsou proti tomu malé.</p>
+      <p class="disk">Zdroje starší než 30 dní ClipFarm sám nabídne smazat – klipy, náhledy i chat zůstanou, jen stream už nepůjde přestříhat. Bez potvrzení nesmaže nic.</p>
+    </>}
   </div>
 </div>
 
@@ -38,9 +45,10 @@ const fmt = (n: number) => n.toLocaleString('cs-CZ', { maximumFractionDigits: 0 
     const gb = JSON.parse(root.dataset.gb ?? '{}') as Record<string, number>;
     const h = root.querySelector<HTMLInputElement>('[data-in="h"]')!;
     const n = root.querySelector<HTMLInputElement>('[data-in="n"]')!;
-    const fmt = (x: number) => x.toLocaleString('cs-CZ', { maximumFractionDigits: 0 });
-    const hours = (x: number) => (x === 1 ? 'hodina' : x <= 4 ? 'hodiny' : 'hodin');
-    const streams = (x: number) => (x === 1 ? 'stream' : x <= 4 ? 'streamy' : 'streamů');
+    const en = document.documentElement.lang === 'en';
+    const fmt = (x: number) => x.toLocaleString(en ? 'en-US' : 'cs-CZ', { maximumFractionDigits: 0 });
+    const hours = (x: number) => (en ? (x === 1 ? 'hour' : 'hours') : x === 1 ? 'hodina' : x <= 4 ? 'hodiny' : 'hodin');
+    const streams = (x: number) => (en ? (x === 1 ? 'stream' : 'streams') : x === 1 ? 'stream' : x <= 4 ? 'streamy' : 'streamů');
     const set = (sel: string, text: string) => { root.querySelector(sel)!.textContent = text; };
     const render = () => {
       const H = Number(h.value), N = Number(n.value);

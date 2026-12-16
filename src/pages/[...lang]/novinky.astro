@@ -1,13 +1,17 @@
 ---
 // Generuje se z content/CHANGELOG.md (kopie z repa aplikace: npm run sync-changelog). Nic se tu nepřepisuje ručně.
-import Base from '../layouts/Base.astro';
-import DownloadButton from '../components/DownloadButton.astro';
-import { releases, latest } from '../lib/site.ts';
-import { inline, czDate, stripIssueRefs, highlights } from '../lib/changelog.ts';
+import Base from '../../layouts/Base.astro';
+import DownloadButton from '../../components/DownloadButton.astro';
+import { releases, latest, langOf, langPaths } from '../../lib/site.ts';
+import { inline, czDate, stripIssueRefs, highlights } from '../../lib/changelog.ts';
 
-import type { Release } from '../lib/changelog.ts';
+import type { Release } from '../../lib/changelog.ts';
 
-const LABEL = { new: 'Nové', fix: 'Opravy', removed: 'Odebráno', topic: '' } as const;
+export const getStaticPaths = langPaths;
+const en = langOf(Astro.url) === 'en';
+// changelog píše aplikace česky; anglická stránka ho ukazuje tak, jak je, jen rámec stránky je anglicky
+const LABEL = en ? { new: 'New', fix: 'Fixes', removed: 'Removed', topic: '' } as const : { new: 'Nové', fix: 'Opravy', removed: 'Odebráno', topic: '' } as const;
+const fmtDate = (iso: string) => (en ? new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : czDate(iso));
 const OPEN = 0; // tolik nejnovějších verzí je rozbalených; ostatní mají shrnutí a změny pod „Všechny změny“
 const first = releases[releases.length - 1];
 const days = first.date && latest.date ? Math.round((Date.parse(latest.date) - Date.parse(first.date)) / 864e5) : null;
@@ -16,10 +20,23 @@ const groupsHtml = (r: Release) => r.groups.map((g) =>
   `<section class="group">${g.title ? `<h3 class="g-title ${g.kind}">${inline(g.kind === 'topic' ? g.title : LABEL[g.kind])}</h3>` : ''}` +
   `<ul>${g.items.map((it) => `<li>${inline(stripIssueRefs(it))}</li>`).join('')}</ul></section>`).join('');
 ---
-<Base title="Novinky" description={`Co přinesla která verze ClipFarmu. Nejnovější je ${latest.version}. Changelog generovaný přímo z aplikace.`}>
+<Base title={en ? 'Changelog' : 'Novinky'} description={en ? `What each ClipFarm version brought. The latest is ${latest.version}. Changelog generated straight from the app (in Czech).` : `Co přinesla která verze ClipFarmu. Nejnovější je ${latest.version}. Changelog generovaný přímo z aplikace.`}>
   <section class="page-hero">
     <div class="glow-bg" aria-hidden="true"></div>
     <div class="wrap">
+{en ? <>
+      <span class="eyebrow enter">Changelog</span>
+      <h1 class="enter" style="--i: 1">What’s new</h1>
+      <p class="lead enter" style="--i: 2">
+        What each version brought, newest first. ClipFarm shows you the same overview after every update.
+        The release notes come straight from the app, so they’re in Czech.
+      </p>
+      <p class="stats enter" style="--i: 3">
+        <span><strong>{releases.length}</strong> versions</span>
+        {days !== null && <span>in <strong>{days}</strong> days</span>}
+        {latest.date && <span>latest {fmtDate(latest.date)}</span>}
+      </p>
+</> : <>
       <span class="eyebrow enter">Novinky</span>
       <h1 class="enter" style="--i: 1">Co je nového</h1>
       <p class="lead enter" style="--i: 2">
@@ -30,15 +47,16 @@ const groupsHtml = (r: Release) => r.groups.map((g) =>
         {days !== null && <span>za <strong>{days}</strong> dní</span>}
         {latest.date && <span>poslední {czDate(latest.date)}</span>}
       </p>
+</>}
     </div>
   </section>
 
   <div class="wrap layout">
-    <nav class="toc" aria-label="Verze">
-      <p class="toc-title">Verze</p>
+    <nav class="toc" aria-label={en ? 'Versions' : 'Verze'}>
+      <p class="toc-title">{en ? 'Versions' : 'Verze'}</p>
       <ul>
         {releases.map((r) => (
-          <li><a href={`#${r.id}`}>{r.version}{r.date && <span>{czDate(r.date)}</span>}</a></li>
+          <li><a href={`#${r.id}`}>{r.version}{r.date && <span>{fmtDate(r.date)}</span>}</a></li>
         ))}
       </ul>
     </nav>
@@ -47,19 +65,19 @@ const groupsHtml = (r: Release) => r.groups.map((g) =>
       {releases.map((r, i) => (
         <li class="release" id={r.id}>
           <div class="rel-dot" aria-hidden="true"></div>
-          <article class:list={['card', { latest: i === 0 }]} data-reveal>
+          <article class:list={['card', { latest: i === 0 }]} data-reveal lang="cs">
             <header class="rel-head">
               <h2>{r.version}</h2>
-              {i === 0 && <span class="chip now">Nejnovější</span>}
-              {r.date && <time datetime={r.date} class="muted">{czDate(r.date)}</time>}
+              {i === 0 && <span class="chip now">{en ? 'Latest' : 'Nejnovější'}</span>}
+              {r.date && <time datetime={r.date} class="muted">{fmtDate(r.date)}</time>}
             </header>
             {r.intro.map((p) => <p class="intro" set:html={inline(stripIssueRefs(p))} />)}
             {highlights(r).length > 0 && (
-              <p class="hl"><span>Hlavně:</span> {highlights(r).map((h) => <b set:html={inline(h)} />)}</p>
+              <p class="hl"><span lang={en ? 'en' : undefined}>{en ? 'Highlights:' : 'Hlavně:'}</span> {highlights(r).map((h) => <b set:html={inline(h)} />)}</p>
             )}
             {i < OPEN ? <Fragment set:html={groupsHtml(r)} /> : (
               <details class="more">
-                <summary>Všechny změny <span>{count(r)}</span></summary>
+                <summary lang={en ? 'en' : undefined}>{en ? 'All changes' : 'Všechny změny'} <span>{count(r)}</span></summary>
                 <div class="more-body" set:html={groupsHtml(r)} />
               </details>
             )}
@@ -71,7 +89,7 @@ const groupsHtml = (r: Release) => r.groups.map((g) =>
 
   <section class="wrap end">
     <div class="end-card" data-reveal>
-      <p>Chceš {latest.version}? Stará verze se aktualizuje sama, nová se stahuje tady:</p>
+      <p>{en ? `Want ${latest.version}? An existing install updates itself; a fresh one downloads here:` : `Chceš ${latest.version}? Stará verze se aktualizuje sama, nová se stahuje tady:`}</p>
       <DownloadButton size="md" />
     </div>
   </section>

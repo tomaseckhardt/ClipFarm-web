@@ -1,21 +1,40 @@
 ---
-import Base from '../layouts/Base.astro';
-import StreamTimeline from '../components/StreamTimeline.astro';
-import DownloadButton from '../components/DownloadButton.astro';
-import Icon from '../components/Icon.astro';
-import Emote from '../components/Emote.astro';
-import { url } from '../lib/site.ts';
-import { DEMO_PEAKS, DEFAULT_LIMIT } from '../lib/demo.ts';
+import Base from '../../layouts/Base.astro';
+import StreamTimeline from '../../components/StreamTimeline.astro';
+import DownloadButton from '../../components/DownloadButton.astro';
+import Icon from '../../components/Icon.astro';
+import Emote from '../../components/Emote.astro';
+import { langOf, lurl, langPaths } from '../../lib/site.ts';
+import { DEMO_PEAKS, DEFAULT_LIMIT } from '../../lib/demo.ts';
+
+export const getStaticPaths = langPaths;
+const lang = langOf(Astro.url);
+const en = lang === 'en';
+const url = (p = '') => lurl(lang, p);
 
 const limits = [1.5, 2, 2.5, 3, 4, 5];
-const cz = (n: number) => n.toLocaleString('cs-CZ', { minimumFractionDigits: 1 });
+const cz = (n: number) => n.toLocaleString(en ? 'en-US' : 'cs-CZ', { minimumFractionDigits: 1 });
 const table = limits.map((l) => ({ l, n: DEMO_PEAKS.filter(([, s]) => s >= l).length }));
 const maxN = Math.max(...table.map((r) => r.n));
 ---
-<Base title="Jak to funguje" description="Jak ClipFarm vybírá nejlepší momenty ze streamu: skóre z reakcí chatu a hlasitosti, ochrana proti spamu, limit skóre, hranice klipu na střihu scény a formáty 16:9 a 9:16.">
+<Base title={en ? 'How it works' : 'Jak to funguje'} description={en ? 'How ClipFarm picks the best moments of a stream: a score from chat reactions and loudness, spam protection, the score threshold, clip boundaries on scene cuts, and 16:9 and 9:16 formats.' : 'Jak ClipFarm vybírá nejlepší momenty ze streamu: skóre z reakcí chatu a hlasitosti, ochrana proti spamu, limit skóre, hranice klipu na střihu scény a formáty 16:9 a 9:16.'}>
   <section class="page-hero">
     <div class="glow-bg" aria-hidden="true"></div>
     <div class="wrap">
+{en ? <>
+      <span class="eyebrow enter">How it works</span>
+      <h1 class="enter" style="--i: 1">How ClipFarm knows something happened</h1>
+      <p class="lead enter" style="--i: 2">
+        No black box. ClipFarm listens to the ones who know best: the viewers in chat
+        and&nbsp;the loudness of the stream. Here’s exactly how.
+      </p>
+      <p class="tldr enter" style="--i: 3"><span>In short:</span> chat and loudness <b>→</b> a score for every second <b>→</b> a clip from every standout moment, typically 20–60 s</p>
+      <nav class="jump enter" style="--i: 4" aria-label="Page sections">
+        <a href="#zdroje"><b>1</b> Sources</a><a href="#skore"><b>2</b> Score</a><a href="#limit"><b>3</b> Threshold</a>
+        <a href="#hranice"><b>4</b> Clip boundaries</a><a href="#formaty"><b>5</b> Formats</a><a href="#po-streamu"><b>6</b> After the stream</a>
+        <a href="#postup">Typical workflow</a>
+      </nav>
+</> : <>
       <span class="eyebrow enter">Jak to funguje</span>
       <h1 class="enter" style="--i: 1">Jak ClipFarm pozná, že se něco stalo</h1>
       <p class="lead enter" style="--i: 2">
@@ -28,11 +47,30 @@ const maxN = Math.max(...table.map((r) => r.n));
         <a href="#hranice"><b>4</b> Hranice klipu</a><a href="#formaty"><b>5</b> Formáty</a><a href="#po-streamu"><b>6</b> Po streamu</a>
         <a href="#postup">Typický postup</a>
       </nav>
+</>}
     </div>
   </section>
 
   <!-- 1. ZDROJE -->
   <section class="wrap block" id="zdroje" aria-labelledby="h-src">
+{en ? <>
+    <div class="head"><span class="num">1</span><h2 id="h-src">Where ClipFarm gets the video</h2></div>
+    <div class="cards3">
+      <article class="card" data-reveal>
+        <h3>YouTube</h3>
+        <p class="muted">A video or stream recording in 720p, 1080p or 1440p, with the chat replay if there is one. For videos with “most replayed” sections (up to about 50 minutes) it also uses YouTube’s heatmap as an extra signal.</p>
+      </article>
+      <article class="card" data-reveal style="--i: 1">
+        <h3>Kick live</h3>
+        <p class="muted">Records video and chat until the stream ends, for a set time, or until <strong>Stop and cut</strong> (<i lang="cs">Ukončit a nastříhat</i>). If an outage interrupts recording while the channel is still live, it keeps recording – the previous part gets cut meanwhile.</p>
+      </article>
+      <article class="card" data-reveal style="--i: 2">
+        <h3>Channel watching</h3>
+        <p class="muted"><strong>Start when live</strong> (<i lang="cs">Spustit, až bude živě</i>) watches a channel even while it’s offline. As soon as the streamer goes live, ClipFarm records the stream, cuts it and keeps watching. Each stream is recorded only once. Handy overnight or for a whole day.</p>
+      </article>
+    </div>
+    <p class="note muted small" data-reveal>Your own video works too: put it into the stream folder as <code>stream.mp4</code> and hit <strong>✂ Re-cut</strong> (<i lang="cs">Přestříhat</i>) in the window.</p>
+</> : <>
     <div class="head"><span class="num">1</span><h2 id="h-src">Odkud ClipFarm bere video</h2></div>
     <div class="cards3">
       <article class="card" data-reveal>
@@ -49,63 +87,104 @@ const maxN = Math.max(...table.map((r) => r.n));
       </article>
     </div>
     <p class="note muted small" data-reveal>Vlastní video jde zpracovat taky: dej ho do složky streamu jako <code>stream.mp4</code> a v okně dej <strong>✂ Přestříhat</strong>.</p>
+</>}
   </section>
 
   <!-- 2. SKÓRE -->
   <section class="wrap block" id="skore" aria-labelledby="h-score">
+{en ? <>
+    <div class="head"><span class="num">2</span><h2 id="h-score">Every second gets a score</h2></div>
+    <p class="lead narrow-text" data-reveal>The score doesn’t say “how many people are typing” but <strong>how much more they type and shout than usual</strong> in this stream. (For the maths folks: how many standard deviations the moment stands out from the norm.) There’s no upper bound – a big reaction can easily go past 10.</p>
+</> : <>
     <div class="head"><span class="num">2</span><h2 id="h-score">Každá sekunda dostane skóre</h2></div>
     <p class="lead narrow-text" data-reveal>Skóre neříká „kolik lidí píše“, ale <strong>o kolik víc píšou a křičí než obvykle</strong> v tomhle streamu. (Pro matematiky: o kolik směrodatných odchylek je moment výraznější než běžný stav.) Horní hranici nemá – velká reakce klidně přeskočí 10.</p>
+</>}
 
     <div class="signals">
       <article class="card sig" data-reveal>
         <div class="sig-icon"><Icon name="chat" size={24} /></div>
+{en ? <>
+        <h3>Chat</h3>
+        <ul>
+          <li>Messages within <strong>10 s after the moment</strong> count – viewers react with a delay.</li>
+          <li>Each person counts <strong>at most once per 10 s</strong>. However much Mrs Peterková spams, it changes nothing.</li>
+          <li>A bonus for <code>KEKW</code>, <code>xddd</code>, <code>LUL</code>, <code>???</code>, 😂… only when at least <strong>3 different people</strong> post them within ~10 s.</li>
+        </ul>
+</> : <>
         <h3>Chat</h3>
         <ul>
           <li>Počítají se zprávy během <strong>10 s po momentu</strong> – diváci reagují se zpožděním.</li>
           <li>Každý člověk se počítá <strong>nejvýš jednou za 10 s</strong>. Ať paní Peterková spamuje, jak chce, nic nezmění.</li>
           <li>Bonus za <code>KEKW</code>, <code>xddd</code>, <code>LUL</code>, <code>???</code>, 😂… jen když je během ~10 s napíšou aspoň <strong>3 různí lidé</strong>.</li>
         </ul>
-        <p class="emote-row" aria-label="Příklady emotů, za které je bonus"><Emote code="KEKW" size={28} /><Emote code="LULW" size={28} /><Emote code="OMEGALUL" size={28} /><Emote code="PepeLaugh" size={28} /><Emote code="LuL" size={28} /><Emote code="haHAA" size={28} /></p>
+</>}
+        <p class="emote-row" aria-label={en ? 'Examples of emotes that earn the bonus' : 'Příklady emotů, za které je bonus'}><Emote code="KEKW" size={28} /><Emote code="LULW" size={28} /><Emote code="OMEGALUL" size={28} /><Emote code="PepeLaugh" size={28} /><Emote code="LuL" size={28} /><Emote code="haHAA" size={28} /></p>
         <div class="spam-demo" aria-hidden="true">
-          <span><b>a_peterkova</b> <Emote code="KEKW" size={20} /></span><span><b>a_peterkova</b> <Emote code="KEKW" size={20} /></span><span><b>a_peterkova</b> <Emote code="KEKW" size={20} /></span><span class="eq">= 1 hlas</span>
+          <span><b>a_peterkova</b> <Emote code="KEKW" size={20} /></span><span><b>a_peterkova</b> <Emote code="KEKW" size={20} /></span><span><b>a_peterkova</b> <Emote code="KEKW" size={20} /></span><span class="eq">= {en ? '1 vote' : '1 hlas'}</span>
         </div>
       </article>
       <article class="card sig" data-reveal style="--i: 1">
         <div class="sig-icon"><Icon name="sound" size={24} /></div>
+{en ? <>
+        <h3>Audio</h3>
+        <ul>
+          <li>Loudness around the moment: laughing, shouting.</li>
+          <li>Without chat (YouTube re-uploads, recorded videos) only the audio decides – results are weaker, so a lower threshold helps, say 1.5.</li>
+        </ul>
+</> : <>
         <h3>Zvuk</h3>
         <ul>
           <li>Hlasitost kolem momentu: smích, křik.</li>
           <li>Bez chatu (YouTube reuploady, nahraná videa) rozhoduje jen zvuk – výsledky jsou slabší, takže se hodí nižší limit, třeba 1,5.</li>
         </ul>
+</>}
       </article>
       <article class="card sig" data-reveal style="--i: 2">
         <div class="sig-icon"><Icon name="arrows" size={24} /></div>
+{en ? <>
+        <h3>Context</h3>
+        <ul>
+          <li>Both are compared with the surroundings <strong>60 s before and 60 s after</strong>. A short spike scores high, a lasting change (scene switch, end of a break) doesn’t.</li>
+          <li>A second measure looks for <strong>longer exciting stretches</strong>: 30 s against 2 min of surroundings.</li>
+        </ul>
+</> : <>
         <h3>Okolí</h3>
         <ul>
           <li>Obojí se porovnává s okolím <strong>60 s před a 60 s po</strong>. Krátký výkyv vyjde vysoko, trvalá změna (přepnutí scény, konec pauzy) ne.</li>
           <li>Druhé měřítko hledá <strong>delší vzrušené pasáže</strong>: 30 s oproti 2 min okolí.</li>
         </ul>
+</>}
       </article>
     </div>
   </section>
 
   <!-- 3. LIMIT -->
   <section class="wrap block" id="limit" aria-labelledby="h-limit">
+{en ? <>
+    <div class="head"><span class="num">3</span><h2 id="h-limit">The score threshold decides what becomes a clip</h2></div>
+    <p class="lead narrow-text" data-reveal>Every moment above the threshold becomes a clip, at least 2 minutes from the next. There’s no cap on the number of clips. The default threshold is {cz(DEFAULT_LIMIT)} – higher means fewer, better clips.</p>
+</> : <>
     <div class="head"><span class="num">3</span><h2 id="h-limit">Limit skóre rozhodne, co bude klip</h2></div>
     <p class="lead narrow-text" data-reveal>Klip vznikne z každého momentu nad limitem, aspoň 2 minuty od dalšího. Počet klipů omezený není. Výchozí limit je {cz(DEFAULT_LIMIT)} – víc znamená méně a lepších klipů.</p>
+</>}
     <div data-reveal><StreamTimeline id="osa-detail" /></div>
     <div class="limits" data-reveal>
       <div class="limits-text">
+{en ? <>
+        <h3>How many clips each threshold would give</h3>
+        <p class="muted">On the <strong>Streams</strong> tab (<i lang="cs">Streamy</i>) every stream has a table like this (the threshold from Settings is highlighted). Too few or too many clips? Set the threshold and hit <strong>✂ Re-cut</strong> – no new download, using the saved chat. Here it is for the sample stream from the chart above:</p>
+</> : <>
         <h3>Kolik klipů by dal který limit</h3>
         <p class="muted">V kartě <strong>Streamy</strong> má každý stream takovou tabulku (limit z Nastavení je zvýrazněný). Málo nebo moc klipů? Nastav limit a dej <strong>✂ Přestříhat</strong> – bez nového stahování, s uloženým chatem. Tady pro ilustrační stream z grafu výš:</p>
+</>}
       </div>
       <table class="lim-table">
-        <caption class="sr">Počet klipů podle limitu skóre pro ilustrační stream</caption>
-        <thead><tr><th scope="col">Limit</th><th scope="col">Klipů</th></tr></thead>
+        <caption class="sr">{en ? 'Number of clips by score threshold for the sample stream' : 'Počet klipů podle limitu skóre pro ilustrační stream'}</caption>
+        <thead><tr><th scope="col">{en ? 'Threshold' : 'Limit'}</th><th scope="col">{en ? 'Clips' : 'Klipů'}</th></tr></thead>
         <tbody>
           {table.map((r) => (
             <tr class:list={{ cur: r.l === DEFAULT_LIMIT }}>
-              <th scope="row">{cz(r.l)}{r.l === DEFAULT_LIMIT && <span class="def">výchozí</span>}</th>
+              <th scope="row">{cz(r.l)}{r.l === DEFAULT_LIMIT && <span class="def">{en ? 'default' : 'výchozí'}</span>}</th>
               <td><span class="lim-bar" style={`--w: ${(r.n / maxN) * 80}%`}></span><span class="lim-n">{r.n}</span></td>
             </tr>
           ))}
@@ -116,6 +195,23 @@ const maxN = Math.max(...table.map((r) => r.n));
 
   <!-- 4. HRANICE -->
   <section class="wrap block" id="hranice" aria-labelledby="h-cut">
+{en ? <>
+    <div class="head"><span class="num">4</span><h2 id="h-cut">Where a clip starts and ends</h2></div>
+    <div class="cutline card" data-reveal aria-hidden="true">
+      <div class="cl-track">
+        <span class="cl-zone pre"></span><span class="cl-zone clip"></span><span class="cl-zone post"></span>
+        <span class="cl-mark start"><b>start</b><em>last scene cut<br />8–30 s before the moment</em></span>
+        <span class="cl-mark peak"><b>★ moment</b><em>reaction peak</em></span>
+        <span class="cl-mark end"><b>end</b><em>reaction dies down<br />8–40 s after the moment</em></span>
+      </div>
+    </div>
+    <ul class="rules" data-reveal>
+      <li><Icon name="check" /><span><strong>The start</strong> is at the last scene change 8–30 s before the moment. If there’s none, 22 s before it.</span></li>
+      <li><Icon name="check" /><span><strong>The end</strong> comes once the reaction dies down (8–40 s after the moment), on a scene cut or in a pause between words. Clips are typically 20–60 s.</span></li>
+      <li><Icon name="check" /><span><strong>Silence longer than 1.5 s</strong> (black screen, stream break) never ends up inside a clip. A moment in the middle of silence (BRB) is skipped.</span></li>
+      <li><Icon name="check" /><span>ClipFarm spots <strong>crossfades</strong> between scenes, so a clip won’t start or end on a blurry mix of two scenes.</span></li>
+    </ul>
+</> : <>
     <div class="head"><span class="num">4</span><h2 id="h-cut">Kde klip začne a kde skončí</h2></div>
     <div class="cutline card" data-reveal aria-hidden="true">
       <div class="cl-track">
@@ -131,29 +227,55 @@ const maxN = Math.max(...table.map((r) => r.n));
       <li><Icon name="check" /><span><strong>Ticho delší než 1,5 s</strong> (černá obrazovka, pauza streamu) uvnitř klipu nikdy není. Moment uprostřed ticha (BRB) se přeskočí.</span></li>
       <li><Icon name="check" /><span><strong>Prolínačky</strong> mezi scénami ClipFarm pozná, takže klip nezačne ani neskončí rozmazanou směsí dvou scén.</span></li>
     </ul>
+</>}
   </section>
 
   <!-- 5. FORMÁTY -->
   <section class="wrap block" id="formaty" aria-labelledby="h-fmt">
-    <div class="head"><span class="num">5</span><h2 id="h-fmt">Na šířku, na výšku, nebo kamera nahoře</h2></div>
+    <div class="head"><span class="num">5</span><h2 id="h-fmt">{en ? 'Landscape, vertical, or camera on top' : 'Na šířku, na výšku, nebo kamera nahoře'}</h2></div>
     <div class="fmts">
       <figure class="fmt-card card" data-reveal>
         <div class="fm f169" aria-hidden="true"><span class="game"></span><span class="cam"></span></div>
-        <figcaption><h3>16:9</h3><p class="muted">Klasika na YouTube. Stejné rozlišení jako zdroj.</p></figcaption>
+        <figcaption><h3>16:9</h3><p class="muted">{en ? 'The YouTube classic. Same resolution as the source.' : 'Klasika na YouTube. Stejné rozlišení jako zdroj.'}</p></figcaption>
       </figure>
       <figure class="fmt-card card" data-reveal style="--i: 1">
         <div class="fm f916" aria-hidden="true"><span class="blur"></span><span class="game"></span></div>
-        <figcaption><h3>9:16</h3><p class="muted">Celý obraz na rozmazaném pozadí, vždy 1080×1920. Pro Shorts, TikTok a Reels.</p></figcaption>
+        <figcaption><h3>9:16</h3><p class="muted">{en ? 'The whole frame on a blurred background, always 1080×1920. For Shorts, TikTok and Reels.' : 'Celý obraz na rozmazaném pozadí, vždy 1080×1920. Pro Shorts, TikTok a Reels.'}</p></figcaption>
       </figure>
       <figure class="fmt-card card" data-reveal style="--i: 2">
         <div class="fm fcam" aria-hidden="true"><span class="face"></span><span class="game"></span></div>
-        <figcaption><h3>9:16 kamera nahoře</h3><p class="muted">Půl na půl: nahoře obličej streamera přes celou šířku, dole celá hra. Stačí jednou natáhnout pole kamery – platí pro celý kanál.</p></figcaption>
+        <figcaption><h3>{en ? '9:16 camera on top' : '9:16 kamera nahoře'}</h3><p class="muted">{en ? 'Half and half: the streamer’s face across the full width on top, the whole game below. Drag the camera box once – it applies to the whole channel.' : 'Půl na půl: nahoře obličej streamera přes celou šířku, dole celá hra. Stačí jednou natáhnout pole kamery – platí pro celý kanál.'}</p></figcaption>
       </figure>
     </div>
   </section>
 
   <!-- 6. PO STREAMU -->
   <section class="wrap block" id="po-streamu" aria-labelledby="h-after">
+{en ? <>
+    <div class="head"><span class="num">6</span><h2 id="h-after">After the stream: review, fine-tune, download</h2></div>
+    <div class="after">
+      <article class="card" data-reveal>
+        <h3>Tinder for clips</h3>
+        <p class="muted">When a new stream has been cut, the ClipFarm window shows its clips one by one. The video plays by itself and you pick <strong>→ Keep</strong>, <strong>← Delete</strong> or <strong>↓ Not sure</strong> – with an arrow key or by swiping the card. Space replays, Backspace goes back. Deletion only happens at the end, after you confirm.</p>
+      </article>
+      <article class="card" data-reveal style="--i: 1">
+        <h3>Fine-tune cut (mini studio)</h3>
+        <p class="muted"><i lang="cs">Doladit střih</i> shows 5 minutes before and after the clip, a zoomed timeline with frames, loudness, chat per second and an orange peak marker. Handles snap to the nearest pause in the audio when you let go (not with Alt). <strong>Save and re-cut</strong> re-cuts only this clip.</p>
+      </article>
+      <article class="card" data-reveal style="--i: 2">
+        <h3>Gallery and download</h3>
+        <p class="muted">All clips as cards with a thumbnail from the reaction peak, ★ score and length. Filter by streamer, sort Best / Newest. Download selected clips as one ZIP, with files named after the streamer and date.</p>
+      </article>
+    </div>
+      <div class="card keys-card" data-reveal><h3>Keys in Fine-tune cut</h3><dl class="keys">
+        <div><dt><kbd>Space</kbd></dt><dd>play / pause</dd></div>
+        <div><dt><kbd>I</kbd> <kbd>O</kbd></dt><dd>start / end at the playhead</dd></div>
+        <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>by 1 s (with Shift 0.1 s)</dd></div>
+        <div><dt><kbd>J</kbd> <kbd>L</kbd></dt><dd>by 5 s</dd></div>
+        <div><dt><kbd>K</kbd></dt><dd>stop</dd></div>
+        <div><dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>zoom in / out</dd></div>
+      </dl></div>
+</> : <>
     <div class="head"><span class="num">6</span><h2 id="h-after">Po streamu: projet, doladit, stáhnout</h2></div>
     <div class="after">
       <article class="card" data-reveal>
@@ -177,11 +299,21 @@ const maxN = Math.max(...table.map((r) => r.n));
         <div><dt><kbd>K</kbd></dt><dd>stop</dd></div>
         <div><dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>přiblížit / oddálit</dd></div>
       </dl></div>
+</>}
   </section>
 
   <!-- 7. TYPICKÝ POSTUP -->
   <section class="wrap block" id="postup" aria-labelledby="h-flow">
     <div class="card flow" data-reveal>
+{en ? <>
+      <h2 id="h-flow">Typical workflow</h2>
+      <ol class="steps">
+        <li><strong>Live stream:</strong> paste <code>https://kick.com/&lt;channel&gt;</code>, in Settings set <strong>Record live</strong> (<i lang="cs">Nahrávat živák</i>, e.g. 3 h) and hit <strong>▶ Start</strong> (<i lang="cs">Spustit</i>). You can walk away – after that time or when the stream ends, the clips get cut by themselves. Streamer not live yet? Tick <strong>Start when live</strong>.</li>
+        <li><strong>Too few or too many clips?</strong> Streams tab → set the <strong>score threshold</strong> (<i lang="cs">Limit skóre</i>) from the table → tick the stream → <strong>✂ Re-cut</strong>.</li>
+        <li><strong>A clip starts too early or ends mid-sentence?</strong> Fine-tune cut → move the handles → Save and re-cut.</li>
+        <li><strong>For TikTok:</strong> tick <strong>Vertical 9:16 clips</strong> (<i lang="cs">Klipy na výšku 9:16</i>) and hit ✂ Re-cut on the Streams tab. Tick the finished clips on the Clips tab and Download.</li>
+      </ol>
+</> : <>
       <h2 id="h-flow">Typický postup</h2>
       <ol class="steps">
         <li><strong>Živák:</strong> vlož <code>https://kick.com/&lt;kanál&gt;</code>, v Nastavení dej <strong>Nahrávat živák</strong> (třeba 3 h) a <strong>▶ Spustit</strong>. Můžeš odejít – po čase nebo s koncem streamu se klipy nastříhají samy. Streamer ještě nevysílá? Zaškrtni <strong>Spustit, až bude živě</strong>.</li>
@@ -189,12 +321,15 @@ const maxN = Math.max(...table.map((r) => r.n));
         <li><strong>Klip začíná moc brzo nebo končí uprostřed věty?</strong> Doladit střih → posunout → Uložit a přestříhat.</li>
         <li><strong>Na TikTok:</strong> zaškrtni <strong>Klipy na výšku 9:16</strong> a v kartě Streamy dej ✂ Přestříhat. Hotové klipy zaškrtni v kartě Klipy a Stáhnout.</li>
       </ol>
+</>}
     </div>
   </section>
 
   <section class="wrap block">
     <div class="end-cta" data-reveal>
-      <div><h2>Vyzkoušej to na svém streamu</h2><p class="muted">14 dní zdarma. Další otázky? <a href={url('napoveda/')}>Nápověda</a>.</p></div>
+      {en
+        ? <div><h2>Try it on your own stream</h2><p class="muted">14 days free. More questions? See <a href={url('napoveda/')}>Help</a>.</p></div>
+        : <div><h2>Vyzkoušej to na svém streamu</h2><p class="muted">14 dní zdarma. Další otázky? <a href={url('napoveda/')}>Nápověda</a>.</p></div>}
       <DownloadButton />
     </div>
   </section>

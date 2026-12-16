@@ -8,10 +8,22 @@ export const url = (path = '') => import.meta.env.BASE_URL.replace(/\/?$/, '/') 
 
 export const hasDownload = (DOWNLOAD_URL as string) !== '';
 export const downloadUrl = DOWNLOAD_URL;
+
+/** Jazyky webu: čeština v kořeni, angličtina pod /en/ (stejné adresy stránek). Stránky v pages/[...lang]/ se sestaví dvakrát. */
+export type Lang = 'cs' | 'en';
+export const langPaths = () => [{ params: { lang: undefined } }, { params: { lang: 'en' } }];
+export const langOf = (u: URL): Lang => (u.pathname.startsWith(url('en/')) ? 'en' : 'cs');
+/** Adresa uvnitř webu v daném jazyce: lurl('en', 'stazeni/') → /en/stazeni/ */
+export const lurl = (lang: Lang, path = '') => url((lang === 'en' ? 'en/' : '') + path.replace(/^\//, ''));
+/** Cesta stránky bez base a bez jazyka: /en/stazeni/ → stazeni/ (pro přepínač jazyka a hreflang). */
+export const pagePath = (u: URL) => u.pathname.slice(url().length).replace(/^en(\/|$)/, '');
+
 /** Kam vedou tlačítka „Stáhnout“: na stránku Stažení, kde stahování začne samo (?stahnout), a s návodem, co dál. */
-export const downloadHref = hasDownload ? url('stazeni/?stahnout#windows') : url('stazeni/#windows');
+export const downloadHref = (lang: Lang) => lurl(lang, hasDownload ? 'stazeni/?stahnout#windows' : 'stazeni/#windows');
 /** Text tlačítka: dokud není odkaz, neslibuje stažení. */
-export const downloadLabel = hasDownload ? 'Stáhnout pro Windows' : 'Jak získat ClipFarm';
+export const downloadLabel = (lang: Lang) => lang === 'en'
+  ? (hasDownload ? 'Download for Windows' : 'How to get ClipFarm')
+  : (hasDownload ? 'Stáhnout pro Windows' : 'Jak získat ClipFarm');
 
 export const contactUrl = CONTACT_URL;
 
@@ -25,9 +37,9 @@ export const releases = parseChangelog(changelogMd).map((r) => ({ ...r, date: r.
 export const latest = releases[0];
 
 export const NAV = [
-  { path: '', label: 'Úvod' },
-  { path: 'jak-to-funguje/', label: 'Jak to funguje' },
-  { path: 'novinky/', label: 'Novinky' },
-  { path: 'napoveda/', label: 'Nápověda' },
-  { path: 'stazeni/', label: 'Stažení' },
+  { path: '', cs: 'Úvod', en: 'Home' },
+  { path: 'jak-to-funguje/', cs: 'Jak to funguje', en: 'How it works' },
+  { path: 'novinky/', cs: 'Novinky', en: 'Changelog' },
+  { path: 'napoveda/', cs: 'Nápověda', en: 'Help' },
+  { path: 'stazeni/', cs: 'Stažení', en: 'Download' },
 ];

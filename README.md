@@ -39,15 +39,22 @@ site.config.mjs          ← BASE_PATH, SITE a DOWNLOAD_URL – jediné místo s
 content/CHANGELOG.md     ← kopie changelogu aplikace (z ní se generuje stránka Novinky)
 assets/                  ← podklady: brag videa a náhledy, screenshoty aplikace, písma s licencí
 public/                  ← soubory s pevnou adresou: favicon, .nojekyll, robots.txt
-src/pages/               ← stránky (soubor = stránka): index, jak-to-funguje, stazeni, novinky, napoveda, 404
+src/pages/[...lang]/     ← stránky ve dvou jazycích (soubor = stránka): index, jak-to-funguje, stazeni, novinky, napoveda
+src/pages/404.astro      ← 404 (česky s anglickým odkazem)
 src/components/          ← Header, Footer, DownloadButton, VideoPlayer, StreamTimeline, FaqList, …
-src/lib/                 ← changelog parser (+ test), FAQ texty, data ilustrační časové osy
+src/lib/                 ← changelog parser (+ test), FAQ texty (FAQ a FAQ_EN), data ilustrační časové osy, jazyky (site.ts)
 src/scripts/site.ts      ← společný JS: animace při scrollu, videa, počítadla, záložky
 .github/workflows/deploy.yml ← nasazení na GitHub Pages
 ```
 
-**Nová stránka:** přidej `src/pages/nazev.astro` (vzor: `napoveda.astro`, obal `<Base title="…" description="…">`),
-a pokud má být v menu, přidej ji do `NAV` v `src/lib/site.ts`. Adresa bude `/ClipFarm-web/nazev/`.
+**Nová stránka:** přidej `src/pages/[...lang]/nazev.astro` (vzor: `napoveda.astro`, obal `<Base title="…" description="…">`),
+a pokud má být v menu, přidej ji do `NAV` v `src/lib/site.ts` (popisek `cs` i `en`). Adresy budou `/nazev/` a `/en/nazev/`.
+
+**Dva jazyky:** čeština je v kořeni, angličtina pod `/en/` se stejnými adresami stránek. Každá stránka v `[...lang]/`
+se sestaví dvakrát (`getStaticPaths = langPaths`) a texty mají obě verze vedle sebe: `{en ? <>…</> : <>…</>}`.
+Odkazy uvnitř webu dělej přes `lurl(lang, 'stazeni/')`, ne `url()`, ať anglický návštěvník zůstane v angličtině.
+Přepínač CZ/EN je v hlavičce, `hreflang` v `Base.astro`. Changelog zůstává i na anglické stránce česky (píše ho aplikace).
+Měníš český text? Uprav i anglický hned vedle.
 
 ## Instalačka a changelog: automaticky s každou verzí ClipFarmu
 

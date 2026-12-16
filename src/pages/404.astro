@@ -12,6 +12,7 @@ const flat = Array.from({ length: 48 }, (_, i) => 3 + ((i * 7) % 5));
       <p class="code" aria-hidden="true">404</p>
       <h1>Tady se nic nestalo. <Emote code="Sadge" size={56} /></h1>
       <p class="lead">Chat mlčí, hlasitost nulová, skóre 0,0. Z tohohle místa klip nebude – stránka neexistuje nebo se přesunula.</p>
+      <p class="muted" lang="en">Nothing happened here – this page doesn’t exist. <a href={url('en/')}>Go to the English home page</a>.</p>
       <div class="flat" aria-hidden="true">
         {flat.map((h) => <i style={`--h: ${h}`} />)}
         <span class="lim">limit 2,5</span>
