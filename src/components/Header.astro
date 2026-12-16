@@ -1,26 +1,31 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { NAV, url } from '../lib/site.ts';
+import { NAV, langOf, lurl, pagePath } from '../lib/site.ts';
 
+const lang = langOf(Astro.url);
+const en = lang === 'en';
 const here = Astro.url.pathname.replace(/\/?$/, '/');
-const isActive = (path: string) => here === url(path);
+const isActive = (path: string) => here === lurl(lang, path);
+// přepínač: stejná stránka v druhém jazyce (kotva se nepřenáší, id sekcí jsou ale v obou jazycích stejná)
+const other = lurl(en ? 'cs' : 'en', pagePath(Astro.url));
 ---
 <header class="site-header" data-header>
   <div class="wrap bar">
-    <a class="brand" href={url()} aria-label="ClipFarm – úvod">
+    <a class="brand" href={lurl(lang)} aria-label={en ? 'ClipFarm – home' : 'ClipFarm – úvod'}>
       <Logo size={30} class="brand-logo" /><span>ClipFarm</span>
     </a>
-    <nav class="nav-desktop" aria-label="Hlavní navigace">
+    <nav class="nav-desktop" aria-label={en ? 'Main navigation' : 'Hlavní navigace'}>
       <ul>
         {NAV.map((item) => (
           <li>
-            <a href={url(item.path)} class:list={{ 'nav-cta btn btn-go btn-sm': item.path === 'stazeni/' }} aria-current={isActive(item.path) ? 'page' : undefined}>{item.label}</a>
+            <a href={lurl(lang, item.path)} class:list={{ 'nav-cta btn btn-go btn-sm': item.path === 'stazeni/' }} aria-current={isActive(item.path) ? 'page' : undefined}>{item[lang]}</a>
           </li>
         ))}
       </ul>
     </nav>
-    <button class="menu-btn" type="button" popovertarget="mobile-menu" aria-label="Otevřít menu">
+    <a class="lang" href={other} hreflang={en ? 'cs' : 'en'} lang={en ? 'cs' : 'en'} aria-label={en ? 'Česká verze webu' : 'English version'}>{en ? 'CZ' : 'EN'}</a>
+    <button class="menu-btn" type="button" popovertarget="mobile-menu" aria-label={en ? 'Open menu' : 'Otevřít menu'}>
       <Icon name="menu" size={24} />
     </button>
   </div>
@@ -28,11 +33,11 @@ const isActive = (path: string) => here === url(path);
     <nav aria-label="Menu">
       <ul>
         {NAV.map((item) => (
-          <li><a href={url(item.path)} aria-current={isActive(item.path) ? 'page' : undefined}>{item.label}</a></li>
+          <li><a href={lurl(lang, item.path)} aria-current={isActive(item.path) ? 'page' : undefined}>{item[lang]}</a></li>
         ))}
       </ul>
     </nav>
-    <button class="menu-close" type="button" popovertarget="mobile-menu" popovertargetaction="hide" aria-label="Zavřít menu">
+    <button class="menu-close" type="button" popovertarget="mobile-menu" popovertargetaction="hide" aria-label={en ? 'Close menu' : 'Zavřít menu'}>
       <Icon name="close" size={24} />
     </button>
   </div>
@@ -64,6 +69,11 @@ const isActive = (path: string) => here === url(path);
     content: ''; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 2px; border-radius: 2px; background: var(--go);
   }
   .nav-cta { margin-left: 10px; }
+  .lang {
+    display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line2);
+    color: var(--muted); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.06em; text-decoration: none; transition: color 0.2s, border-color 0.2s;
+  }
+  .lang:hover { color: var(--text); border-color: var(--go); }
   .nav-cta[aria-current='page'] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--go); }
 
   .menu-btn, .menu-close {

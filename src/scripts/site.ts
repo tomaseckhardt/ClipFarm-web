@@ -1,5 +1,6 @@
 // Společný JS všech stránek: objevování při scrollu, hlavička, videa, počítadla, záložky, „spotlight“ na kartách.
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const en = document.documentElement.lang === 'en';
 
 // objevování při scrollu
 const revealIO = new IntersectionObserver(
@@ -48,14 +49,14 @@ for (const player of players) {
   const soundBtn = player.querySelector<HTMLButtonElement>('[data-act="sound"]');
   const sync = () => {
     player.classList.toggle('playing', !v.paused);
-    playBtn?.setAttribute('aria-label', v.paused ? 'Přehrát video' : 'Pozastavit video');
+    playBtn?.setAttribute('aria-label', en ? (v.paused ? 'Play video' : 'Pause video') : (v.paused ? 'Přehrát video' : 'Pozastavit video'));
   };
   v.addEventListener('play', sync);
   v.addEventListener('pause', sync);
   const syncSound = () => {
     soundBtn?.setAttribute('aria-pressed', String(!v.muted));
     const label = soundBtn?.querySelector('.ctl-label');
-    if (label) label.textContent = v.muted ? 'Zapnout zvuk' : 'Vypnout zvuk';
+    if (label) label.textContent = en ? (v.muted ? 'Sound on' : 'Sound off') : (v.muted ? 'Zapnout zvuk' : 'Vypnout zvuk');
   };
   v.addEventListener('volumechange', syncSound);
   playBtns.forEach((b) => b.addEventListener('click', () => {
@@ -78,7 +79,7 @@ const fmt = (n: number, f?: string) => {
     const s = Math.round(n);
     return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   }
-  return Math.round(n).toLocaleString('cs-CZ');
+  return Math.round(n).toLocaleString(en ? 'en-US' : 'cs-CZ');
 };
 const countIO = new IntersectionObserver((entries) => {
   for (const e of entries) {
@@ -144,8 +145,9 @@ for (const shareBox of document.querySelectorAll<HTMLElement>('[data-share-box]'
     const btn = e.currentTarget as HTMLButtonElement;
     const link = location.href.split('#')[0];
     try {
-      if (navigator.share) await navigator.share({ title: 'ClipFarm', text: 'ClipFarm – automatické klipy ze streamů. Mrkni na to na počítači:', url: link });
-      else { await navigator.clipboard.writeText(link); btn.textContent = 'Odkaz zkopírovaný ✓'; }
+      const text = en ? 'ClipFarm – automatic clips from streams. Check it out on your computer:' : 'ClipFarm – automatické klipy ze streamů. Mrkni na to na počítači:';
+      if (navigator.share) await navigator.share({ title: 'ClipFarm', text, url: link });
+      else { await navigator.clipboard.writeText(link); btn.textContent = en ? 'Link copied ✓' : 'Odkaz zkopírovaný ✓'; }
     } catch { /* sdílení zrušené */ }
   });
 }

@@ -1,31 +1,44 @@
 ---
-import Base from '../layouts/Base.astro';
-import DownloadCards from '../components/DownloadCards.astro';
-import DownloadButton from '../components/DownloadButton.astro';
-import Icon from '../components/Icon.astro';
-import DiskCalc from '../components/DiskCalc.astro';
-import ToPc from '../components/ToPc.astro';
-import { url, latest, hasDownload, contactUrl } from '../lib/site.ts';
+import Base from '../../layouts/Base.astro';
+import DownloadCards from '../../components/DownloadCards.astro';
+import DownloadButton from '../../components/DownloadButton.astro';
+import Icon from '../../components/Icon.astro';
+import DiskCalc from '../../components/DiskCalc.astro';
+import ToPc from '../../components/ToPc.astro';
+import { latest, hasDownload, contactUrl, langOf, lurl, langPaths } from '../../lib/site.ts';
+export const getStaticPaths = langPaths;
+const lang = langOf(Astro.url);
+const en = lang === 'en';
+const url = (p = '') => lurl(lang, p);
 ---
-<Base title="Stažení" description="Stáhni ClipFarm pro Windows (instalačka ClipFarm.exe) nebo nainstaluj na Linuxu. 14 dní zkušební verze zdarma, systémové požadavky a postup instalace krok za krokem.">
+<Base title={en ? 'Download' : 'Stažení'} description={en ? 'Download ClipFarm for Windows (ClipFarm.exe installer) or install it on Linux. 14-day free trial, system requirements and step-by-step installation.' : 'Stáhni ClipFarm pro Windows (instalačka ClipFarm.exe) nebo nainstaluj na Linuxu. 14 dní zkušební verze zdarma, systémové požadavky a postup instalace krok za krokem.'}>
   <section class="page-hero">
     <div class="glow-bg" aria-hidden="true"></div>
     <div class="wrap">
+{en ? <>
+      <span class="eyebrow enter">Download</span>
+      <h1 class="enter" style="--i: 1">Download ClipFarm</h1>
+      <p class="lead enter" style="--i: 2">
+        On Windows as a normal program with an installer, on Linux from git. The first 14 days of the full ClipFarm are free –
+        no cut-down features, no watermark, no credit card. The app is in Czech for now.
+      </p>
+</> : <>
       <span class="eyebrow enter">Stažení</span>
       <h1 class="enter" style="--i: 1">Stáhni ClipFarm</h1>
       <p class="lead enter" style="--i: 2">
         Na Windows jako normální program s instalačkou, na Linuxu z gitu. Prvních 14 dní je celý ClipFarm zdarma –
         žádné ořezané funkce, žádný vodoznak, žádná kreditka.
       </p>
+</>}
       <ToPc class="enter" style="--i: 3; margin-top: 20px" />
       <p class="ver enter" style="--i: 3">
-        <a class="chip" href={url(`novinky/#${latest.id}`)}>Aktuální verze <strong>{latest.version}</strong> · co je nového <Icon name="arrow" size={16} /></a>
+        <a class="chip" href={url(`novinky/#${latest.id}`)}>{en ? 'Current version' : 'Aktuální verze'} <strong>{latest.version}</strong> · {en ? 'what’s new' : 'co je nového'} <Icon name="arrow" size={16} /></a>
       </p>
     </div>
   </section>
 
   <section class="wrap block" aria-labelledby="h-dl">
-    <h2 id="h-dl" class="sr">Windows a Linux</h2>
+    <h2 id="h-dl" class="sr">{en ? 'Windows and Linux' : 'Windows a Linux'}</h2>
     <DownloadCards onDownloadPage />
   </section>
 
@@ -33,6 +46,32 @@ import { url, latest, hasDownload, contactUrl } from '../lib/site.ts';
     <div class="split">
       <div class="split-text">
         <span class="eyebrow">Windows</span>
+{en ? <>
+        <h2 id="h-win">Step-by-step installation</h2>
+        <ol class="steps big-steps">
+          <li>
+            <strong>Download the installer</strong> <code>ClipFarm-Setup.exe</code>.
+            {!hasDownload && <span class="muted"> For now it’s sent by the ClipFarm admin{contactUrl && <> – <a href={contactUrl} rel="noopener">message them</a></>}.</span>}
+          </li>
+          <li>
+            <strong>Run it.</strong> Windows SmartScreen warns the first time because the installer isn’t signed:
+            click <strong>More info</strong> and then <strong>Run anyway</strong>.
+          </li>
+          <li>
+            <strong>The installation runs by itself</strong> – just for you, without admin rights, into <code>%LOCALAPPDATA%\<wbr />Programs\<wbr />ClipFarm</code>.
+            There’s an icon on the desktop and in the Start menu, and ClipFarm then opens by itself.
+          </li>
+          <li>
+            <strong>Sign in with Discord</strong> (<i lang="cs">Přihlásit přes Discord</i>). You sign in directly on Discord’s page; ClipFarm never sees your password.
+            A new account gets a 14-day trial; the top of the window shows how many days are left (<i lang="cs">Zkušební verze · zbývá N dní</i>).
+          </li>
+          <li>
+            <strong>Paste a link</strong> to a YouTube video or <code>https://kick.com/&lt;channel&gt;</code> and press
+            <strong>▶ Start</strong> (<i lang="cs">Spustit</i>). Finished clips are on the <strong>Clips</strong> tab (<i lang="cs">Klipy</i>), on disk
+            in <code>Documents\ClipFarm</code>.
+          </li>
+        </ol>
+</> : <>
         <h2 id="h-win">Instalace krok za krokem</h2>
         <ol class="steps big-steps">
           <li>
@@ -57,18 +96,26 @@ import { url, latest, hasDownload, contactUrl } from '../lib/site.ts';
             v <code>Dokumenty\ClipFarm</code>.
           </li>
         </ol>
+</>}
       </div>
       <div class="split-visual illus-frame" aria-hidden="true">
-        <p class="illus">Ilustrace · takhle to vypadá ve Windows</p>
+        <p class="illus">{en ? 'Illustration · what it looks like in Windows' : 'Ilustrace · takhle to vypadá ve Windows'}</p>
         <div class="ss" data-reveal>
+{en ? <>
+          <div class="ss-head"><Icon name="shield" size={22} /> Windows protected your PC</div>
+          <p>Microsoft Defender SmartScreen prevented an unrecognised app from starting…</p>
+          <span class="ss-link">More info <span class="hand">①</span></span>
+          <div class="ss-btns"><span class="ss-btn hl">Run anyway <span class="hand">②</span></span><span class="ss-btn">Don’t run</span></div>
+</> : <>
           <div class="ss-head"><Icon name="shield" size={22} /> Systém Windows ochránil váš počítač</div>
           <p>Filtr SmartScreen v programu Windows Defender zabránil spuštění nerozpoznané aplikace…</p>
           <span class="ss-link">Další informace <span class="hand">①</span></span>
           <div class="ss-btns"><span class="ss-btn hl">Přesto spustit <span class="hand">②</span></span><span class="ss-btn">Nespouštět</span></div>
+</>}
         </div>
         <div class="login" data-reveal style="--i: 1">
-          <span class="trial-chip">Zkušební verze · zbývá 14 dní</span>
-          <span class="discord-btn"><Icon name="discord" size={20} /> Přihlásit přes Discord</span>
+          <span class="trial-chip" lang="cs">Zkušební verze · zbývá 14 dní</span>
+          <span class="discord-btn" lang="cs"><Icon name="discord" size={20} /> Přihlásit přes Discord</span>
         </div>
       </div>
     </div>
@@ -76,29 +123,58 @@ import { url, latest, hasDownload, contactUrl } from '../lib/site.ts';
 
   <section class="wrap block" id="pristup" aria-labelledby="h-trial">
     <div class="card trial-card">
+{en ? <>
+      <h2 id="h-trial">Trial and access</h2>
+      <div class="cols3">
+        <div><h3>14 days of the full ClipFarm</h3><p class="muted">Anyone signing in to ClipFarm.exe for the first time gets the full ClipFarm for 14 days. No cut-down features, no watermark, no credit card.</p></div>
+        <div><h3>What then</h3><p class="muted">The window says the trial has ended and offers <strong>I’m interested in access</strong> (<i lang="cs">Mám zájem o přístup</i>). The ClipFarm admin sees it and grants you access – permanently or for a set time (e.g. monthly); they’ll tell you the terms. ClipFarm never charges anything by itself, you never entered a card. Clips from the trial don’t go anywhere.</p></div>
+        <div><h3>Access checks</h3><p class="muted">At every launch and then every 6 hours. Without internet ClipFarm runs normally for 3 days, after that only the gallery, editing and re-cutting.</p></div>
+      </div>
+</> : <>
       <h2 id="h-trial">Zkušební verze a přístup</h2>
       <div class="cols3">
         <div><h3>14 dní celý ClipFarm</h3><p class="muted">Kdo se do ClipFarm.exe přihlásí poprvé, dostane celý ClipFarm na 14 dní. Žádné ořezané funkce, žádný vodoznak, žádná kreditka.</p></div>
         <div><h3>Co potom</h3><p class="muted">Okno řekne „Zkušební doba skončila“ a nabídne <strong>Mám zájem o přístup</strong>. Správce ClipFarmu to uvidí a přístup ti povolí – natrvalo, nebo na dobu určitou (třeba po měsících); podmínky ti řekne on. Sám od sebe ClipFarm nic nestrhává, kartu jsi nikam nezadával. Klipy ze zkušební doby nikam nemizí.</p></div>
         <div><h3>Ověření přístupu</h3><p class="muted">Při každém spuštění a pak každých 6 hodin. Bez internetu ClipFarm 3 dny jede normálně, potom jen galerie, střih a přestříhání.</p></div>
       </div>
+</>}
     </div>
   </section>
 
   <section class="wrap block" id="soukromi" aria-labelledby="h-priv">
     <div class="card priv" data-reveal>
+{en ? <>
+      <h2 id="h-priv">What ClipFarm sends out</h2>
+      <div class="cols3">
+        <div><h3>Stays with you</h3><p class="muted">Downloaded and recorded videos, chat, clips and thumbnails. Downloading, analysis and cutting run on your computer and the window is reachable only from it.</p></div>
+        <div><h3>Goes out</h3><p class="muted">For ClipFarm.exe, the access check (at launch and then every 6 hours) – the admin sees your e-mail and Discord name. After launch, a check for new ClipFarm and yt-dlp versions on GitHub.</p></div>
+        <div><h3>Only if you want</h3><p class="muted"><strong>Save diagnostics</strong> creates a ZIP with logs and a system description – no videos and no login details. Only you send it.</p></div>
+      </div>
+</> : <>
       <h2 id="h-priv">Co ClipFarm posílá ven</h2>
       <div class="cols3">
         <div><h3>Zůstává u tebe</h3><p class="muted">Stažená a nahraná videa, chat, klipy i náhledy. Stahování, analýza i stříhání běží na tvém počítači a okno je dostupné jen z něj.</p></div>
         <div><h3>Jde ven</h3><p class="muted">U ClipFarm.exe ověření přístupu (při spuštění a pak každých 6 hodin) – správce vidí tvůj e-mail a jméno z Discordu. Po spuštění kontrola nové verze ClipFarmu a yt-dlp na GitHubu.</p></div>
         <div><h3>Jen když chceš</h3><p class="muted"><strong>Uložit diagnostiku</strong> vytvoří ZIP s logy a popisem systému – bez videí a bez přihlašovacích údajů. Pošleš ho jen ty sám.</p></div>
       </div>
+</>}
     </div>
   </section>
 
   <section class="wrap block" id="instalace-linux" aria-labelledby="h-linux">
     <div class="split rev">
       <div class="split-text">
+{en ? <>
+        <span class="eyebrow">Linux</span>
+        <h2 id="h-linux">Installing on Linux</h2>
+        <p class="muted">Fedora 41+, Ubuntu 24.04+, Debian 13+ and Arch. On Linux ClipFarm is installed from git and the repository is private – only invited people can download it, so ask the ClipFarm admin for access. The git version has no sign-in.</p>
+        <ol class="steps big-steps">
+          <li><strong>Clone the repository</strong> with <code>git clone</code> (the admin gives you the address).</li>
+          <li><strong>Run the installer:</strong> <code>bash instalace-linux.sh</code>, or right-click it in Files → Run as a program. It installs only what’s missing.</li>
+          <li><strong>Done.</strong> ClipFarm starts and creates an icon in the app menu (Super → ClipFarm).</li>
+        </ol>
+        <p class="muted small">Updates then go through git: the <strong>⬆ Update now</strong> button runs <code>git pull</code>. If you move the folder, run <code>ClipFarm.py</code> once by hand so the icon points to the new location.</p>
+</> : <>
         <span class="eyebrow">Linux</span>
         <h2 id="h-linux">Instalace na Linuxu</h2>
         <p class="muted">Fedora 41+, Ubuntu 24.04+, Debian 13+ a Arch. Na Linuxu se ClipFarm instaluje z gitu a repozitář je soukromý – stáhnout ho můžou jen pozvaní, o přístup požádej správce ClipFarmu. Gitová verze přihlášení nemá.</p>
@@ -108,10 +184,11 @@ import { url, latest, hasDownload, contactUrl } from '../lib/site.ts';
           <li><strong>Hotovo.</strong> ClipFarm se spustí a vytvoří si ikonu v nabídce aplikací (Super → ClipFarm).</li>
         </ol>
         <p class="muted small">Aktualizace pak přes git: tlačítko <strong>⬆ Aktualizovat teď</strong> udělá <code>git pull</code>. Po přesunutí složky spusť <code>ClipFarm.py</code> jednou ručně, ať ikona ukazuje na nové místo.</p>
+</>}
       </div>
       <div class="split-visual" aria-hidden="true">
         <pre class="term" data-reveal><span class="pr">$</span> bash instalace-linux.sh
-<span class="c"># doinstaluje jen to, co chybí:</span>
+<span class="c">{en ? '# installs only what’s missing:' : '# doinstaluje jen to, co chybí:'}</span>
 <span class="ok">✓</span> Python 3.12+
 <span class="ok">✓</span> ffmpeg
 <span class="ok">✓</span> yt-dlp      <span class="c">→ ~/.local/bin</span>
@@ -122,6 +199,27 @@ import { url, latest, hasDownload, contactUrl } from '../lib/site.ts';
   </section>
 
   <section class="wrap block" id="pozadavky" aria-labelledby="h-req">
+{en ? <>
+    <h2 id="h-req" class="sub-h">System requirements</h2>
+    <div class="table-wrap" data-reveal>
+      <table>
+        <thead><tr><th scope="col"><span class="sr">Feature</span></th><th scope="col">Windows</th><th scope="col">Linux</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">System</th><td data-os="Windows">Windows (ClipFarm.exe)</td><td data-os="Linux">Fedora 41+, Ubuntu 24.04+, Debian 13+, Arch</td></tr>
+          <tr><th scope="row">What you need</th><td data-os="Windows">Nothing – yt-dlp, ffmpeg and Node.js are bundled</td><td data-os="Linux">Python 3.12+, yt-dlp, ffmpeg, Node.js 22+ (installed by <code>instalace-linux.sh</code>)</td></tr>
+          <tr><th scope="row">Installation</th><td data-os="Windows">Installer, just for you, no admin rights</td><td data-os="Linux">From git (private repository, invite only), <code>bash instalace-linux.sh</code></td></tr>
+          <tr><th scope="row">Sign-in</th><td data-os="Windows">Discord, 14-day trial</td><td data-os="Linux">No sign-in</td></tr>
+          <tr><th scope="row">Updates</th><td data-os="Windows">One click, SHA256 check</td><td data-os="Linux">One click via <code>git pull</code></td></tr>
+          <tr><th scope="row">Window</th><td colspan="2" data-os="Both systems">An app in your browser (Chrome, Edge, Brave, Vivaldi or Chromium in app mode, otherwise a regular tab) at <code>clipfarm.localhost:8765</code></td></tr>
+          <tr><th scope="row">Language</th><td colspan="2" data-os="Both systems">The app is in Czech</td></tr>
+          <tr><th scope="row">Disk space</th><td colspan="2" data-os="Both systems">Per hour of stream: 720p ~1.5 GB · 1080p ~3.5 GB · 1440p ~6.5 GB. ClipFarm offers to delete sources older than 30 days.</td></tr>
+          <tr><th scope="row">Internet</th><td colspan="2" data-os="Both systems">For downloading and recording (and sign-in for ClipFarm.exe)</td></tr>
+          <tr><th scope="row">macOS</th><td colspan="2" class="no-label">Not supported</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="calc-h" id="misto">How much disk space will you need?</h3>
+</> : <>
     <h2 id="h-req" class="sub-h">Systémové požadavky</h2>
     <div class="table-wrap" data-reveal>
       <table>
@@ -140,22 +238,38 @@ import { url, latest, hasDownload, contactUrl } from '../lib/site.ts';
       </table>
     </div>
     <h3 class="calc-h" id="misto">Kolik místa na disku budeš potřebovat?</h3>
+</>}
     <div data-reveal><DiskCalc /></div>
   </section>
 
-  <section class="wrap block more" aria-label="Další informace">
+  <section class="wrap block more" aria-label={en ? 'More information' : 'Další informace'}>
     <div class="cols3">
       <article class="card" id="aktualizace" data-reveal>
+{en ? <>
+        <h3>Updates</h3>
+        <p class="muted">After launch (and then every 6 hours) ClipFarm.exe checks for a new version and offers <strong>⬆ Update now</strong>. It downloads the installer, verifies the checksum, installs it silently and reopens. If it’s recording or cutting, it waits.</p>
+</> : <>
         <h3>Aktualizace</h3>
         <p class="muted">Po spuštění (a pak každých 6 hodin) ClipFarm.exe zjistí novou verzi a nabídne <strong>⬆ Aktualizovat teď</strong>. Stáhne instalačku, ověří kontrolní součet, potichu ji nainstaluje a znovu se otevře. Když zrovna nahrává nebo stříhá, počká.</p>
+</>}
       </article>
       <article class="card" id="prechod" data-reveal style="--i: 1">
+{en ? <>
+        <h3>Moving from the old version</h3>
+        <p class="muted">Had ClipFarm from git? On first launch the new ClipFarm finds your old clips (Desktop, Downloads, Documents) and offers to <strong>Move</strong> them (<i lang="cs">Přesunout</i>). Both versions can run side by side.</p>
+</> : <>
         <h3>Přechod ze staré verze</h3>
         <p class="muted">Měl jsi ClipFarm z gitu? Nový ClipFarm si při prvním spuštění sám najde staré klipy (plocha, Stažené, Dokumenty) a nabídne <strong>Přesunout</strong>. Obě verze můžou běžet zároveň.</p>
+</>}
       </article>
       <article class="card" id="odinstalace" data-reveal style="--i: 2">
+{en ? <>
+        <h3>Uninstalling</h3>
+        <p class="muted"><strong>Windows:</strong> Settings → Apps → ClipFarm → Uninstall. It asks whether to delete your clips too (default is to keep them). <strong>Linux:</strong> delete the ClipFarm folder and <code>~/.local/<wbr />share/<wbr />applications/<wbr />clipfarm.desktop</code>.</p>
+</> : <>
         <h3>Odinstalace</h3>
         <p class="muted"><strong>Windows:</strong> Nastavení → Aplikace → ClipFarm → Odinstalovat. Jestli smazat i klipy, se zeptá (výchozí je nechat). <strong>Linux:</strong> smaž složku ClipFarm a <code>~/.local/<wbr />share/<wbr />applications/<wbr />clipfarm.desktop</code>.</p>
+</>}
       </article>
     </div>
   </section>
@@ -163,10 +277,12 @@ import { url, latest, hasDownload, contactUrl } from '../lib/site.ts';
   <section class="wrap block">
     <div class="end-cta" data-reveal>
       <div>
-        <h2>{hasDownload ? 'Připraveno?' : 'Chceš vědět víc?'}</h2>
-        <p class="muted">Něco nejde? Mrkni do <a href={url('napoveda/')}>nápovědy</a>.</p>
+        <h2>{en ? (hasDownload ? 'Ready?' : 'Want to know more?') : (hasDownload ? 'Připraveno?' : 'Chceš vědět víc?')}</h2>
+        {en
+          ? <p class="muted">Something not working? Check the <a href={url('napoveda/')}>help</a>.</p>
+          : <p class="muted">Něco nejde? Mrkni do <a href={url('napoveda/')}>nápovědy</a>.</p>}
       </div>
-      {hasDownload ? <DownloadButton direct /> : contactUrl ? <a class="btn btn-go btn-big" href={contactUrl} rel="noopener">Napsat správci <Icon name="arrow" size={20} /></a> : <a class="btn btn-ghost btn-big" href={url('jak-to-funguje/')}>Jak ClipFarm funguje <Icon name="arrow" size={20} /></a>}
+      {hasDownload ? <DownloadButton direct /> : contactUrl ? <a class="btn btn-go btn-big" href={contactUrl} rel="noopener">{en ? 'Contact the admin' : 'Napsat správci'} <Icon name="arrow" size={20} /></a> : <a class="btn btn-ghost btn-big" href={url('jak-to-funguje/')}>{en ? 'How ClipFarm works' : 'Jak ClipFarm funguje'} <Icon name="arrow" size={20} /></a>}
     </div>
   </section>
 </Base>

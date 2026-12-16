@@ -1,28 +1,39 @@
 ---
-import Base from '../layouts/Base.astro';
-import FaqList from '../components/FaqList.astro';
-import Icon from '../components/Icon.astro';
-import { FAQ } from '../lib/faq.ts';
-import { url, contactUrl } from '../lib/site.ts';
+import Base from '../../layouts/Base.astro';
+import FaqList from '../../components/FaqList.astro';
+import Icon from '../../components/Icon.astro';
+import { faqFor } from '../../lib/faq.ts';
+import { contactUrl, langOf, lurl, langPaths } from '../../lib/site.ts';
+export const getStaticPaths = langPaths;
+const lang = langOf(Astro.url);
+const en = lang === 'en';
+const url = (p = '') => lurl(lang, p);
+const FAQ = faqFor(lang);
 ---
-<Base title="Nápověda" description="Časté otázky o ClipFarmu: zkušební verze, instalace, jak vybírá momenty, co dělat, když něco nejde, a omezení.">
+<Base title={en ? 'Help' : 'Nápověda'} description={en ? 'ClipFarm FAQ: the trial, installation, how it picks moments, what to do when something doesn’t work, and limitations.' : 'Časté otázky o ClipFarmu: zkušební verze, instalace, jak vybírá momenty, co dělat, když něco nejde, a omezení.'}>
   <section class="page-hero">
     <div class="glow-bg" aria-hidden="true"></div>
     <div class="wrap">
+{en ? <>
+      <span class="eyebrow enter">Help</span>
+      <h1 class="enter" style="--i: 1">Frequently asked questions</h1>
+      <p class="lead enter" style="--i: 2">How ClipFarm picks moments, what to do when something doesn’t work, and what it can’t do yet. The app is in Czech, so Czech button labels are given in italics.</p>
+</> : <>
       <span class="eyebrow enter">Nápověda</span>
       <h1 class="enter" style="--i: 1">Časté otázky</h1>
       <p class="lead enter" style="--i: 2">Jak ClipFarm vybírá momenty, co dělat, když něco nejde, a co zatím neumí.</p>
+</>}
       <div class="search enter" style="--i: 3">
-        <label for="faq-q" class="sr">Hledat v nápovědě</label>
+        <label for="faq-q" class="sr">{en ? 'Search help' : 'Hledat v nápovědě'}</label>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-        <input id="faq-q" type="search" placeholder="Hledat, třeba „Kick“ nebo „chat“" autocomplete="off" />
+        <input id="faq-q" type="search" placeholder={en ? 'Search, e.g. “Kick” or “chat”' : 'Hledat, třeba „Kick“ nebo „chat“'} autocomplete="off" />
       </div>
-      <p class="muted small" id="faq-none" role="status" hidden>Nic jsme nenašli. Zkus jiné slovo, nebo projdi témata níž.</p>
+      <p class="muted small" id="faq-none" role="status" hidden>{en ? 'Nothing found. Try another word or browse the topics below.' : 'Nic jsme nenašli. Zkus jiné slovo, nebo projdi témata níž.'}</p>
     </div>
   </section>
 
   <div class="wrap layout">
-    <nav class="topics" aria-label="Témata nápovědy">
+    <nav class="topics" aria-label={en ? 'Help topics' : 'Témata nápovědy'}>
       <ul>
         {FAQ.map((g) => <li><a href={`#${g.id}`}>{g.title} <span>{g.items.length}</span></a></li>)}
       </ul>
@@ -35,10 +46,17 @@ import { url, contactUrl } from '../lib/site.ts';
         </section>
       ))}
       <div class="card still" data-reveal>
+{en ? <>
+        <h2>Still stuck?</h2>
+        <p class="muted">In ClipFarm choose <strong>Settings → Save diagnostics</strong> (<i lang="cs">Nastavení → Uložit diagnostiku</i>) and send the ZIP to the ClipFarm admin. It holds logs and a system description – no videos and no login details.</p>
+        {contactUrl && <a class="btn btn-go btn-sm" href={contactUrl} rel="noopener">Contact the admin</a>}
+        <a class="link" href={url('jak-to-funguje/')}>How ClipFarm works in depth <Icon name="arrow" size={16} /></a>
+</> : <>
         <h2>Pořád nic?</h2>
         <p class="muted">V ClipFarmu dej <strong>Nastavení → Uložit diagnostiku</strong> a ZIP pošli správci ClipFarmu. Jsou v něm logy a popis systému – bez videí a bez přihlašovacích údajů.</p>
         {contactUrl && <a class="btn btn-go btn-sm" href={contactUrl} rel="noopener">Napsat správci</a>}
         <a class="link" href={url('jak-to-funguje/')}>Jak ClipFarm funguje do hloubky <Icon name="arrow" size={16} /></a>
+</>}
       </div>
     </div>
   </div>
@@ -49,7 +67,7 @@ import { url, contactUrl } from '../lib/site.ts';
   const input = document.querySelector<HTMLInputElement>('#faq-q')!;
   const none = document.querySelector<HTMLElement>('#faq-none')!;
   const items = [...document.querySelectorAll<HTMLDetailsElement>('.groups details')];
-  const norm = (s: string) => s.toLocaleLowerCase('cs').normalize('NFD').replace(/\p{Diacritic}/gu, '');
+  const norm = (s: string) => s.toLocaleLowerCase(document.documentElement.lang).normalize('NFD').replace(/\p{Diacritic}/gu, '');
   const texts = items.map((d) => norm(d.textContent ?? ''));
   input.addEventListener('input', () => {
     const q = norm(input.value.trim());

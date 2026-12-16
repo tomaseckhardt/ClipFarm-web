@@ -2,10 +2,75 @@
 // Karty Windows / Linux (úvod: compact = Linux jen stručně; stránka Stažení: celé).
 import DownloadButton from './DownloadButton.astro';
 import Icon from './Icon.astro';
-import { hasDownload, contactUrl, latest, url, downloadUrl, latestSetup } from '../lib/site.ts';
+import { hasDownload, contactUrl, latest, lurl, langOf, downloadUrl, latestSetup } from '../lib/site.ts';
 interface Props { onDownloadPage?: boolean }
 const { onDownloadPage = false } = Astro.props;
+const lang = langOf(Astro.url);
+const en = lang === 'en';
 ---
+{en ? <>
+<div class:list={['dl-grid', { compact: !onDownloadPage }]}>
+  <article class="card dl-card win spot" id={onDownloadPage ? 'windows' : undefined} data-reveal>
+    <div class="dl-top">
+      <span class="os-icon"><Icon name="windows" size={26} /></span>
+      <div>
+        <h3>Windows</h3>
+        <p class="muted small">ClipFarm.exe · installer · {latest.version}</p>
+      </div>
+      <span class="chip trial">14 days free</span>
+    </div>
+    <ul class="ticks">
+      <li>A normal program with an installer. Everything it needs is bundled, nothing else to install.</li>
+      <li>Installs just for you, no admin rights needed. Icon on the desktop and in the Start menu.</li>
+      <li>Sign in with Discord, then the full ClipFarm for 14 days. No credit card, no watermark.</li>
+      <li>One-click updates. Your clips stay in Documents.</li>
+      <li>The app itself is in Czech for now.</li>
+    </ul>
+    <div class="dl-actions">
+      {onDownloadPage && !hasDownload ? (
+        <div class="pending" role="note">
+          <strong>There’s no public download link yet.</strong>
+          <span class="muted small">The ClipFarm-Setup.exe installer is sent by the ClipFarm admin for now – it lives in a private GitHub repository.{contactUrl && ' Message them and they’ll send it.'}</span>
+          {contactUrl && <a class="btn btn-go btn-sm" href={contactUrl} rel="noopener">Contact the admin <Icon name="arrow" size={18} /></a>}
+        </div>
+      ) : (
+        <DownloadButton direct={onDownloadPage} />
+      )}
+      {onDownloadPage && hasDownload && (
+        <p class="dl-started" data-dl-started role="status" hidden>
+          <strong>ClipFarm-Setup.exe is downloading.</strong> Didn’t start? <a href={downloadUrl}>Download again</a>. Then follow the steps below.
+        </p>
+      )}
+      {onDownloadPage && latestSetup && (
+        <p class="muted small file-info">ClipFarm-Setup.exe · {latestSetup.version} · {Math.round(latestSetup.size / 1048576)} MB{latestSetup.sha256 && <><br />SHA256: <code class="sha">{latestSetup.sha256}</code></>}</p>
+      )}
+      <p class="muted small warn"><Icon name="shield" size={16} /><span>Windows warns the first time because the installer isn’t signed: <strong>More info → Run anyway</strong>. <a href={lurl(lang, 'stazeni/#soukromi')}>What ClipFarm sends out</a></span></p>
+    </div>
+  </article>
+
+  <article class="card dl-card linux spot" id={onDownloadPage ? 'linux' : undefined} data-reveal style="--i: 1">
+    <div class="dl-top">
+      <span class="os-icon"><Icon name="linux" size={26} /></span>
+      <div>
+        <h3>Linux</h3>
+        <p class="muted small">invite only for now · from git</p>
+      </div>
+    </div>
+    <ul class="ticks">
+      <li>Fedora 41+, Ubuntu 24.04+, Debian 13+, Arch.</li>
+      {onDownloadPage && <li>Needs Python 3.12+, yt-dlp, ffmpeg and Node.js 22+ – the install script adds whatever is missing.</li>}
+      {onDownloadPage && <li>Icon in the app menu (Super → ClipFarm), one-button updates via git.</li>}
+      <li>Installed from git and the repository is private: the ClipFarm admin gives you access. No sign-in.</li>
+    </ul>
+    <div class="dl-actions">
+      <a class="btn btn-ghost btn-big" href={onDownloadPage ? '#instalace-linux' : lurl(lang, 'stazeni/#instalace-linux')}>
+        Linux guide <Icon name="arrow" size={20} />
+      </a>
+      <p class="muted small warn"><span>macOS isn’t supported.</span></p>
+    </div>
+  </article>
+</div>
+</> : <>
 <div class:list={['dl-grid', { compact: !onDownloadPage }]}>
   <article class="card dl-card win spot" id={onDownloadPage ? 'windows' : undefined} data-reveal>
     <div class="dl-top">
@@ -40,7 +105,7 @@ const { onDownloadPage = false } = Astro.props;
       {onDownloadPage && latestSetup && (
         <p class="muted small file-info">ClipFarm-Setup.exe · {latestSetup.version} · {Math.round(latestSetup.size / 1048576)} MB{latestSetup.sha256 && <><br />SHA256: <code class="sha">{latestSetup.sha256}</code></>}</p>
       )}
-      <p class="muted small warn"><Icon name="shield" size={16} /><span>Windows napoprvé varuje, protože instalačka není podepsaná: <strong>Další informace → Přesto spustit</strong>. <a href={url('stazeni/#soukromi')}>Co ClipFarm posílá ven</a></span></p>
+      <p class="muted small warn"><Icon name="shield" size={16} /><span>Windows napoprvé varuje, protože instalačka není podepsaná: <strong>Další informace → Přesto spustit</strong>. <a href={lurl(lang, 'stazeni/#soukromi')}>Co ClipFarm posílá ven</a></span></p>
     </div>
   </article>
 
@@ -59,13 +124,14 @@ const { onDownloadPage = false } = Astro.props;
       <li>Instaluje se z gitu a repozitář je soukromý: přístup ti dá správce ClipFarmu. Bez přihlášení.</li>
     </ul>
     <div class="dl-actions">
-      <a class="btn btn-ghost btn-big" href={onDownloadPage ? '#instalace-linux' : url('stazeni/#instalace-linux')}>
+      <a class="btn btn-ghost btn-big" href={onDownloadPage ? '#instalace-linux' : lurl(lang, 'stazeni/#instalace-linux')}>
         Návod pro Linux <Icon name="arrow" size={20} />
       </a>
       <p class="muted small warn"><span>macOS podporovaný není.</span></p>
     </div>
   </article>
 </div>
+</>}
 
 <style>
   .dl-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
